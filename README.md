@@ -110,6 +110,11 @@ reference's (0.25–0.46, mean 0.34). Together with the exact environment checks
 suggests the MVO side is broadly faithful and the divergence is in the agent. Note that our
 MVO shows **no 2020 spike** (0.325), where the reference's does (≈ 0.65).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/turnover_by_year-dark.png">
+  <img alt="Mean daily turnover by test year, 2012–2021: our DRL around 0.65–1.1, our MVO and both reference series around 0.2–0.4, with the reference MVO spiking to 0.66 in 2020" src="results/figures/turnover_by_year-light.png" width="800">
+</picture>
+
 ### 3.2 The agent also lost on performance
 
 | Mean over 2012–2021 | DRL | MVO |
@@ -121,6 +126,11 @@ MVO shows **no 2020 spike** (0.325), where the reference's does (≈ 0.65).
 The paired Sharpe gap (DRL − MVO), over the 10 test years, is −0.752, 95% CI [−1.177, −0.327].
 The interval excludes zero: in our run MVO is better. (The reference reports DRL 1.17 vs
 MVO 0.68.)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/sharpe_by_year-dark.png">
+  <img alt="Sharpe ratio by test year for our DRL and MVO; MVO is higher in every year" src="results/figures/sharpe_by_year-light.png" width="800">
+</picture>
 
 ### 3.3 What the agent was actually doing: saturated and in cash
 
@@ -136,6 +146,11 @@ The agent wasn't "stable". In the 2020 test year it had collapsed into corner so
 
 Because Δp_w ignores cash, a portfolio that is mostly cash *looks* stable on this metric even
 when it isn't doing anything useful.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/cash_2020-dark.png">
+  <img alt="Daily cash share of the DRL agent in 2020, averaged over 5 seeds: near 100% through the crash window, then swinging between 0% and 100% for the rest of the year; an untrained agent holds 8.3%" src="results/figures/cash_2020-light.png" width="800">
+</picture>
 
 ### 3.4 Why: the reward function pays for holding cash
 
@@ -155,6 +170,11 @@ The differential Sharpe ratio, in the form specified (starting moments `A₀ = B
 4. **All-cash beats equal-weight in 4 of 16 years** on this data (2006, 2010, 2016, 2018).
    All-cash scores exactly 0 while an equal-weight portfolio scores negative.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/reward_by_year-dark.png">
+  <img alt="Total reward per calendar year for an equal-weight portfolio, 2006–2021; it is negative, so below all-cash, in 2006, 2010, 2016 and 2018" src="results/figures/reward_by_year-light.png" width="800">
+</picture>
+
 **The reward pays for exactly the behaviour we observed.** Moving to cash after losses is
 directly rewarded, and huge single-step rewards are available when the variance estimate is
 small. This is our best explanation of the agent's behaviour, but it is **not proven by
@@ -173,10 +193,25 @@ Each idea was tested with the cheapest check that could rule it out:
 | The asymmetry appears inside the crash itself | Labelled crisis days by a fixed rule (trailing 60-day volatility above its 2014–2018 median) | Ratio 0.397. Across plausible windows it ranges 0.34–3.5 depending on dates: **not a robust effect** | seconds |
 | A warm-up period or variance floor on the reward fixes the agent | 5 variants × 5 seeds on 2020 | **0 of 5** restored healthy behaviour. Best: 30% cash vs the 8% of an untrained agent | 7.2 h |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/fallback_bound-dark.png">
+  <img alt="MVO 2020 turnover: observed 0.325, fallback days at normal rate 0.351, at maximum 0.582, reference 0.660" src="results/figures/fallback_bound-light.png" width="800">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/crisis_windows-dark.png">
+  <img alt="MVO-to-DRL turnover ratio for six 2020 windows: 0.34 annual, 0.40 by the fixed volatility rule, 1.17, 1.40 and 3.50 for short March windows, 0.42 for Feb–Apr; the reference annual value is 1.89" src="results/figures/crisis_windows-light.png" width="800">
+</picture>
+
 The warm-up helped a little: cash fell 52% → 44% → 34% → 30% as warm-up grew (1, 5, 60, 252
 steps). But saturation got *worse* than with no warm-up (2.2% vs 0.15% of actions at the
 bound), and no variant reached the pre-set health threshold (cash below 25%; best was 30%). We stopped
 there, as planned in advance.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/pilot_cash-dark.png">
+  <img alt="Mean 2020 cash share for five reward variants, from 51.8% down to 30.2%, all above the 24.9% health threshold" src="results/figures/pilot_cash-light.png" width="800">
+</picture>
 
 ---
 
@@ -261,7 +296,7 @@ artifacts. None is hand-typed from memory.
 | §3.5 pilot table | `tools/pilot_a6.py` → `results/tables/pilot_a6.json` |
 | §4 Sharpe standard error and detectable gap | `tools/verify_reward_and_power.py` → `results/tables/reward_and_power_checks.json` |
 | §5 timing | `results/tables/throughput.json`, `results/tables/throughput_clean.json` |
-| Web page charts (`site/`) | `tools/export_visual_data.py` → `site/data/*.json` |
+| Charts in this README | `tools/export_visual_data.py` → `results/figures/data/*.json`, then `tools/make_readme_figures.py` → `results/figures/*.png` |
 
 ---
 
@@ -276,6 +311,7 @@ tests/                  53 tests
 tools/                  analysis scripts
 results/
   tables/               result files (g_repro_main.json, pilot_a6.json, …)
+  figures/              README charts (light and dark) and the data behind them
   backtests/main/       per-year test outputs + run provenance
   checkpoints/          trained agents (50 main-run + pilot)
   logs/                 run logs
@@ -298,19 +334,9 @@ NUMEXPR_NUM_THREADS=1 .venv/bin/python src/backtest.py --jobs 5 --tag main
 .venv/bin/python tools/null_controls.py             # env vs ground truth, null policies, cash trace
 .venv/bin/python tools/verify_readme_numbers.py     # remaining README figures (~1 min)
 .venv/bin/python tools/pilot_a6.py                  # reward warm-up pilot, ~7 h
+.venv/bin/python tools/export_visual_data.py        # chart data → results/figures/data/
+.venv/bin/python tools/make_readme_figures.py       # README charts → results/figures/*.png
 ```
-
-## 8b. Web page
-
-[`site/`](site/) is a single static page that walks through the findings with charts. It needs no
-build step: `site/index.html` reads the JSON files in `site/data/`, which are regenerated from the
-saved results with:
-
-```bash
-.venv/bin/python tools/export_visual_data.py        # writes site/data/*.json
-```
-
-To view it locally: `python3 -m http.server -d site 8000`, then open http://localhost:8000.
 
 ## 9. Possible next steps
 

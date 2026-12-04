@@ -1,8 +1,9 @@
 #!/usr/bin/env python
-"""Export the data behind the web page in site/, from the project's saved results.
+"""Export the data behind the README charts, from the project's saved results.
 
 Run from the project root with its venv:
-    .venv/bin/python tools/export_visual_data.py            # writes site/data/
+    .venv/bin/python tools/export_visual_data.py            # writes results/figures/data/
+    .venv/bin/python tools/make_readme_figures.py     # renders the PNGs
 Reads results/tables/*.json, results/backtests/main/*.npz and the data panel.
 Writes one JSON file per chart: {"source": "...", "rows": [...]}.
 """
@@ -13,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site" / "data"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "results" / "figures" / "data"
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / "src"))
 from backtest import year_bounds                       # noqa: E402
