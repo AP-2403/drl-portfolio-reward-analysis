@@ -1,0 +1,262 @@
+==============================================================================
+DATA PROVENANCE  (asserted at load, hard rule 6)
+==============================================================================
+  source              : Yahoo Finance via yfinance
+  synthetic           : False   <-- must be False
+  universe            : S&P 500 sector INDICES (not ETFs)
+  price field         : Adj Close
+  requested window    : 2005-01-03 -> 2021-12-31
+  aligned rows        : 4277 (asserted == 4277)
+  warm-up consumed    : 119 rows
+  usable rows         : 4158  2005-06-23 -> 2021-12-31
+  energy substitution : ^SP500-10 -> ^GSPE
+                        (^SP500-10 returns HTTP 404 from Yahoo Finance (verified 2026-08-13))
+  rows dropped by intersection: {'^GSPE': 3, '^SP500-15': 3, '^SP500-60': 3, '^GSPC': 3, '^VIX': 3}
+  assets (11):
+     GICS 10  ^GSPE       Energy
+     GICS 15  ^SP500-15   Materials
+     GICS 20  ^SP500-20   Industrials
+     GICS 25  ^SP500-25   Consumer Discretionary
+     GICS 30  ^SP500-30   Consumer Staples
+     GICS 35  ^SP500-35   Health Care
+     GICS 40  ^SP500-40   Financials
+     GICS 45  ^SP500-45   Information Technology
+     GICS 50  ^SP500-50   Telecommunication Services
+     GICS 55  ^SP500-55   Utilities
+     GICS 60  ^SP500-60   Real Estate
+==============================================================================
+==========================================================================
+PPO CONFIG — Sood et al. Table 1
+==========================================================================
+  total_timesteps    7,500,000    n_envs            10
+  n_steps (/env)           756    batch_size      1260
+  n_epochs                  16    gamma            0.9
+  gae_lambda               0.9    clip_range      0.25
+  learning rate         0.0003 -> 1e-05 (linear in progress)
+  net_arch            [64, 64]    activation      tanh
+  log_std_init            -1.0    <-- NOT the SB3 default (0.0)
+  total rollout buffer = n_steps * n_envs = 7,560
+--------------------------------------------------------------------------
+  OURS, NOT THEIRS (replication degrees of freedom):
+    dsr_warmup = 1
+       D_1 is 0/0 at the paper's A_0=B_0=0; the first reward is suppressed while the moments still update (CLAIMS.md A6)
+    vec_env = dummy
+       paper uses SubprocVecEnv; DummyVecEnv is the default here so that agents can be parallelised across cores without oversubscribing them (CLAUDE.md compute note). Set vec_env='subproc' to match them exactly. Rollouts are statistically equivalent.
+    obs_padding = n/a
+       observation last-row slots beyond VIX are zeros (CLAIMS.md A7)
+==========================================================================
+
+run tag        : main
+action bound   : +/-10.0  (A11)
+timesteps/agent: 7,500,000
+windows        : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+seeds/window   : 5   (concurrent: 5)
+total agents   : 50
+
+  window 0: train 2006-2010 (1259 days)  val 2011  test 2012
+  window 1: train 2007-2011 (1260 days)  val 2012  test 2013
+  window 2: train 2008-2012 (1259 days)  val 2013  test 2014
+  window 3: train 2009-2013 (1258 days)  val 2014  test 2015
+  window 4: train 2010-2014 (1258 days)  val 2015  test 2016
+  window 5: train 2011-2015 (1258 days)  val 2016  test 2017
+  window 6: train 2012-2016 (1258 days)  val 2017  test 2018
+  window 7: train 2013-2017 (1259 days)  val 2018  test 2019
+  window 8: train 2014-2018 (1258 days)  val 2019  test 2020
+  window 9: train 2015-2019 (1255 days)  val 2020  test 2021
+
+==========================================================================
+WINDOW 0  train 2006-2010 | val 2011 | test 2012
+==========================================================================
+  seed 0: trained in 82.6 min
+  seed 1: trained in 78.7 min
+  seed 2: trained in 82.8 min
+  seed 3: trained in 82.3 min
+  seed 4: trained in 82.3 min
+  window training wall-clock 82.9 min
+  seed 0: val_reward -0.154267
+  seed 1: val_reward -0.323165
+  seed 2: val_reward +0.080682
+  seed 3: val_reward +0.058827
+  seed 4: val_reward -0.341718
+  best-of-5 -> seed 2 (val +0.080682)  [selection]
+  MVO fallback fired on 0.0% of 2012 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_00_test_2012.npz
+
+==========================================================================
+WINDOW 1  train 2007-2011 | val 2012 | test 2013
+==========================================================================
+  seed 0: trained in 70.5 min
+  seed 1: trained in 68.0 min
+  seed 2: trained in 70.6 min
+  seed 3: trained in 70.5 min
+  seed 4: trained in 70.7 min
+  window training wall-clock 71.0 min
+  seed 0: val_reward +0.277759
+  seed 1: val_reward +0.136323
+  seed 2: val_reward +0.491118
+  seed 3: val_reward +0.256386
+  seed 4: val_reward +0.138140
+  best-of-5 -> seed 2 (val +0.491118)  [selection]
+  MVO fallback fired on 0.0% of 2013 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_01_test_2013.npz
+
+==========================================================================
+WINDOW 2  train 2008-2012 | val 2013 | test 2014
+==========================================================================
+  seed 0: trained in 94.1 min
+  seed 1: trained in 94.0 min
+  seed 2: trained in 94.1 min
+  seed 3: trained in 93.2 min
+  seed 4: trained in 94.9 min
+  window training wall-clock 95.2 min
+  seed 0: val_reward +0.194586
+  seed 1: val_reward +0.211326
+  seed 2: val_reward +5.934211
+  seed 3: val_reward +0.555176
+  seed 4: val_reward +0.205235
+  best-of-5 -> seed 2 (val +5.934211)  [selection]
+  MVO fallback fired on 0.0% of 2014 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_02_test_2014.npz
+
+==========================================================================
+WINDOW 3  train 2009-2013 | val 2014 | test 2015
+==========================================================================
+  seed 0: trained in 94.1 min
+  seed 1: trained in 93.7 min
+  seed 2: trained in 94.0 min
+  seed 3: trained in 94.4 min
+  seed 4: trained in 94.5 min
+  window training wall-clock 95.5 min
+  seed 0: val_reward +0.046287
+  seed 1: val_reward +0.098176
+  seed 2: val_reward +0.193521
+  seed 3: val_reward +0.102299
+  seed 4: val_reward +0.050856
+  best-of-5 -> seed 2 (val +0.193521)  [selection]
+  MVO fallback fired on 6.3% of 2015 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_03_test_2015.npz
+
+==========================================================================
+WINDOW 4  train 2010-2014 | val 2015 | test 2016
+==========================================================================
+  seed 0: trained in 86.2 min
+  seed 1: trained in 86.2 min
+  seed 2: trained in 85.1 min
+  seed 3: trained in 85.2 min
+  seed 4: trained in 85.5 min
+  window training wall-clock 86.5 min
+  seed 0: val_reward -0.013400
+  seed 1: val_reward +0.003968
+  seed 2: val_reward +0.007839
+  seed 3: val_reward +0.003666
+  seed 4: val_reward +0.086923
+  best-of-5 -> seed 4 (val +0.086923)  [selection]
+  MVO fallback fired on 1.6% of 2016 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_04_test_2016.npz
+
+==========================================================================
+WINDOW 5  train 2011-2015 | val 2016 | test 2017
+==========================================================================
+  seed 0: trained in 142.5 min
+  seed 1: trained in 142.1 min
+  seed 2: trained in 142.5 min
+  seed 3: trained in 141.2 min
+  seed 4: trained in 141.1 min
+  window training wall-clock 142.8 min
+  seed 0: val_reward -0.093438
+  seed 1: val_reward -0.126803
+  seed 2: val_reward -0.992017
+  seed 3: val_reward -0.458346
+  seed 4: val_reward +0.009722
+  best-of-5 -> seed 4 (val +0.009722)  [selection]
+  MVO fallback fired on 0.0% of 2017 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_05_test_2017.npz
+
+==========================================================================
+WINDOW 6  train 2012-2016 | val 2017 | test 2018
+==========================================================================
+  seed 0: trained in 170.8 min
+  seed 1: trained in 170.7 min
+  seed 2: trained in 171.0 min
+  seed 3: trained in 170.2 min
+  seed 4: trained in 171.5 min
+  window training wall-clock 171.9 min
+  seed 0: val_reward -2.745889
+  seed 1: val_reward +39.161101
+  seed 2: val_reward -1.159131
+  seed 3: val_reward +0.800501
+  seed 4: val_reward -0.372251
+  best-of-5 -> seed 1 (val +39.161101)  [selection]
+  MVO fallback fired on 4.4% of 2018 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_06_test_2018.npz
+
+==========================================================================
+WINDOW 7  train 2013-2017 | val 2018 | test 2019
+==========================================================================
+  seed 0: trained in 168.7 min
+  seed 1: trained in 169.1 min
+  seed 2: trained in 168.5 min
+  seed 3: trained in 169.2 min
+  seed 4: trained in 169.0 min
+  window training wall-clock 169.5 min
+  seed 0: val_reward +0.037677
+  seed 1: val_reward +0.001564
+  seed 2: val_reward -0.029693
+  seed 3: val_reward -0.017735
+  seed 4: val_reward -0.018196
+  best-of-5 -> seed 0 (val +0.037677)  [selection]
+  MVO fallback fired on 1.6% of 2019 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_07_test_2019.npz
+
+==========================================================================
+WINDOW 8  train 2014-2018 | val 2019 | test 2020
+==========================================================================
+Python(18164) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18166) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18170) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18171) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18173) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18174) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18175) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18176) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18189) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(18190) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+  seed 0: trained in 104.1 min
+  seed 1: trained in 104.3 min
+  seed 2: trained in 104.4 min
+  seed 3: trained in 104.8 min
+  seed 4: trained in 103.8 min
+  window training wall-clock 105.0 min
+  seed 0: val_reward +0.145948
+  seed 1: val_reward +0.067415
+  seed 2: val_reward +0.091165
+  seed 3: val_reward +0.071977
+  seed 4: val_reward +0.167424
+  best-of-5 -> seed 4 (val +0.167424)  [selection]
+  MVO fallback fired on 14.6% of 2020 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_08_test_2020.npz
+
+==========================================================================
+WINDOW 9  train 2015-2019 | val 2020 | test 2021
+==========================================================================
+  seed 0: trained in 105.0 min
+  seed 1: trained in 105.4 min
+  seed 2: trained in 104.7 min
+  seed 3: trained in 105.3 min
+  seed 4: trained in 104.6 min
+  window training wall-clock 106.1 min
+  seed 0: val_reward +0.068601
+  seed 1: val_reward +0.177010
+  seed 2: val_reward +0.202077
+  seed 3: val_reward +0.190962
+  seed 4: val_reward +0.091374
+  best-of-5 -> seed 2 (val +0.202077)  [selection]
+  MVO fallback fired on 0.0% of 2021 days  [C13 instrumentation recorded]
+  saved results/backtests/main/window_09_test_2021.npz
+
+TOTAL WALL-CLOCK 18.79 h
+artifacts in results/backtests/main
+
+[measure_run] 10:54:55  window 9/10 done (106.1 min). mean 112.6 min/window. 0.0 h remaining, ETA 2026-08-15 10:54
+
+[measure_run] 10:55:25  ALL 10 WINDOWS COMPLETE.

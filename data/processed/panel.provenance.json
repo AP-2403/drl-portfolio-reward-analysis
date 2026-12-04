@@ -1,0 +1,100 @@
+{
+  "source": "Yahoo Finance via yfinance",
+  "is_synthetic": false,
+  "built_utc": "2026-08-13T16:39:52+00:00",
+  "universe": "S&P 500 sector INDICES (not ETFs)",
+  "sectors": {
+    "10": {
+      "ticker": "^GSPE",
+      "label": "Energy"
+    },
+    "15": {
+      "ticker": "^SP500-15",
+      "label": "Materials"
+    },
+    "20": {
+      "ticker": "^SP500-20",
+      "label": "Industrials"
+    },
+    "25": {
+      "ticker": "^SP500-25",
+      "label": "Consumer Discretionary"
+    },
+    "30": {
+      "ticker": "^SP500-30",
+      "label": "Consumer Staples"
+    },
+    "35": {
+      "ticker": "^SP500-35",
+      "label": "Health Care"
+    },
+    "40": {
+      "ticker": "^SP500-40",
+      "label": "Financials"
+    },
+    "45": {
+      "ticker": "^SP500-45",
+      "label": "Information Technology"
+    },
+    "50": {
+      "ticker": "^SP500-50",
+      "label": "Telecommunication Services"
+    },
+    "55": {
+      "ticker": "^SP500-55",
+      "label": "Utilities"
+    },
+    "60": {
+      "ticker": "^SP500-60",
+      "label": "Real Estate"
+    }
+  },
+  "market_ticker": "^GSPC",
+  "vix_ticker": "^VIX",
+  "price_field": "Adj Close",
+  "energy_substitution": {
+    "requested": "^SP500-10",
+    "used": "^GSPE",
+    "reason": "^SP500-10 returns HTTP 404 from Yahoo Finance (verified 2026-08-13)"
+  },
+  "requested_window": [
+    "2005-01-03",
+    "2021-12-31"
+  ],
+  "per_ticker_rows": {
+    "^GSPE": 4280,
+    "^SP500-15": 4280,
+    "^SP500-20": 4277,
+    "^SP500-25": 4277,
+    "^SP500-30": 4277,
+    "^SP500-35": 4277,
+    "^SP500-40": 4277,
+    "^SP500-45": 4277,
+    "^SP500-50": 4277,
+    "^SP500-55": 4277,
+    "^SP500-60": 4280,
+    "^GSPC": 4280,
+    "^VIX": 4280
+  },
+  "rows_dropped_by_intersection": {
+    "^GSPE": 3,
+    "^SP500-15": 3,
+    "^SP500-20": 0,
+    "^SP500-25": 0,
+    "^SP500-30": 0,
+    "^SP500-35": 0,
+    "^SP500-40": 0,
+    "^SP500-45": 0,
+    "^SP500-50": 0,
+    "^SP500-55": 0,
+    "^SP500-60": 3,
+    "^GSPC": 3,
+    "^VIX": 3
+  },
+  "aligned_rows": 4277,
+  "expected_rows_asserted": 4277,
+  "usable_rows_after_warmup": 4158,
+  "first_usable_date": "2005-06-23",
+  "last_date": "2021-12-31",
+  "warmup_rows_consumed": 119
+}

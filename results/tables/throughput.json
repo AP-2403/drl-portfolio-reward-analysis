@@ -1,0 +1,50 @@
+{
+  "_WARNING_CONTENDED": "MEASURED ON A CONTENDED MACHINE. An unrelated job (an unrelated job, not part of this project) held 3.4-5.6 of 6 cores throughout. Every rate here is a LOWER BOUND. Do not quote as this pipeline's throughput without re-measuring idle. See results/backtests/main/RUN-PROVENANCE.json.",
+  "_blas_hypothesis": "REFUTED. Pinning OMP/MKL/OPENBLAS/VECLIB/NUMEXPR=1 moved 2-agent efficiency 88%->93% but 6-agent 43%->41%. The ~2.5 effective-core plateau was the competing job, not thread thrashing.",
+  "_parallelism_ceiling": "5. The 10 windows are chained (each seeded from the previous window's best agent), so only the 5 seeds within a window can run concurrently.",
+  "measured_timesteps_per_config": 75600,
+  "single_agent_default_threads_steps_per_s": 3929.7679780559283,
+  "single_agent_1_thread_steps_per_s": 3434.267418694351,
+  "thread_env_vars_pinned": [
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMEXPR_NUM_THREADS"
+  ],
+  "scaling": {
+    "2": {
+      "aggregate_steps_per_s": 6378.422082225927,
+      "efficiency": 0.9286437694841616,
+      "per_agent_min": 3188.51092435577,
+      "per_agent_max": 3189.9111578701572,
+      "effective_cores": 1.8572875389683232,
+      "full_run_seconds": 58791.97004616122
+    },
+    "6": {
+      "aggregate_steps_per_s": 8464.641164263609,
+      "efficiency": 0.4107931489836106,
+      "per_agent_min": 1409.040078578377,
+      "per_agent_max": 1412.4714975197444,
+      "effective_cores": 2.464758893901663,
+      "full_run_seconds": 44301.937048813284
+    }
+  },
+  "best_concurrency": 6,
+  "parallel_aggregate_steps_per_s": 8464.641164263609,
+  "decomposition_fraction": {
+    "rollout_collect": 0.36339023262327225,
+    "optimiser": 0.6365455084448601,
+    "raw_env_within_collect": 0.07619077858885431
+  },
+  "seconds_per_1M_timesteps": 254.46794965607714,
+  "seconds_per_agent_7_5M": 1908.5096224205786,
+  "full_run_seconds_serial": 95425.48112102892,
+  "full_run_seconds_parallel_measured": 44301.937048813284,
+  "config": {
+    "n_envs": 10,
+    "n_steps": 756,
+    "batch_size": 1260,
+    "n_epochs": 16
+  }
+}

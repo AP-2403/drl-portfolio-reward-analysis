@@ -1,0 +1,14 @@
+{
+  "ticker": "^SP500-45",
+  "source": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.6.0",
+  "price_field": "Adj Close",
+  "downloaded_utc": "2026-08-13T16:39:48+00:00",
+  "requested_start": "2005-01-03",
+  "requested_end": "2021-12-31",
+  "rows": 4277,
+  "first_date": "2005-01-03",
+  "last_date": "2021-12-31",
+  "sha256": "158f3018ac097af74b44c706c88caabeb41e6cc7a0ff0fc3080efcc9723a8c4f",
+  "is_synthetic": false
+}

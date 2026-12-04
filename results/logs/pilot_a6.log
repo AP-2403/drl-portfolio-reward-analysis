@@ -1,0 +1,30 @@
+A6 PILOT — 5 arms x 5 seeds = 25 agents
+  arms: ['W1', 'W5', 'W60', 'W252', 'FLOOR']
+  window: gate window (train 2014-2018, test 2020)
+  COST BOUND: 187,500,000 timesteps at 7,539/s measured = 6.9 h
+
+Python(32306) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32308) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32309) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32307) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32310) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32339) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32340) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32341) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32343) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(32342) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+completed in 7.23 h
+
+  arm        cash  at-bound  |raw|max   Sharpe     dPw  health
+  W1        0.518     0.15%     13.46   -0.298  0.6458  fail
+  W5        0.436     0.62%     15.23   -0.299  0.8605  fail
+  W60       0.345     2.25%     22.10   -0.234  1.0723  fail
+  W252      0.302     2.19%     18.51   -0.289  1.1367  fail
+  FLOOR     0.410     2.57%     22.29    0.181  0.9813  fail
+  untrained control   0.083     0.00%      0.01
+
+  arms clearing all three health criteria: 0/5
+  *** KILL CONDITION MET — the cash collapse survives every warm-up value
+      and the floor. The pathology is NOT the initialisation. STOP. ***
+
+wrote results/tables/pilot_a6.json

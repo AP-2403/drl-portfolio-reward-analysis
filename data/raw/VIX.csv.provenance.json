@@ -1,0 +1,14 @@
+{
+  "ticker": "^VIX",
+  "source": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.6.0",
+  "price_field": "Adj Close",
+  "downloaded_utc": "2026-08-13T16:39:52+00:00",
+  "requested_start": "2005-01-03",
+  "requested_end": "2021-12-31",
+  "rows": 4280,
+  "first_date": "2005-01-03",
+  "last_date": "2021-12-31",
+  "sha256": "664a075537a93c23f4a7d4e595a4eb562cfdeb6baabe074eb7810928c0908f01",
+  "is_synthetic": false
+}

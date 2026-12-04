@@ -1,0 +1,239 @@
+{
+  "source": {
+    "citation": "Sood, S.; Papasotiriou, K.; Vaiciulis, M.; Balch, T. (2023). Deep Reinforcement Learning for Optimal Portfolio Allocation: A Comparative Study with Mean-Variance Optimization. FinPlan'23 Workshop, ICAPS 2023.",
+    "pdf": "references/Sood2023_DRL_vs_MVO_AAAI-FinPlan.pdf",
+    "arxiv_stamp_on_page1": "arXiv:2602.17098v1 [q-fin.PM] 19 Feb 2026"
+  },
+  "assets": {
+    "figure1_legend_verbatim": [
+      "SP500",
+      "Materials",
+      "Industrials",
+      "Consumer Discretionary",
+      "Consumer Staples",
+      "Health Care",
+      "Financials",
+      "Information Technology",
+      "Telecommunication Services",
+      "Utilities",
+      "Real Estate",
+      "Energy"
+    ],
+    "n_sectors": 11,
+    "figure1_caption": "S&P 500 and its 11 sector indices between 2006 and 2021.",
+    "figure1_title": "S&P500 and 11 subsectors: 2006 - 2021",
+    "provenance": "read visually from the rasterised legend of Figure 1 (page 5, /Im1, 2400x1800); absent from the PDF text layer, asserted by assert_figure1_not_in_text()"
+  },
+  "table2_text_layer": {
+    "annual_return": {
+      "DRL": 0.1211,
+      "MVO": 0.0653
+    },
+    "cumulative_returns": {
+      "DRL": 0.1195,
+      "MVO": 0.065
+    },
+    "annual_volatility": {
+      "DRL": 0.1249,
+      "MVO": 0.146
+    },
+    "sharpe_ratio": {
+      "DRL": 1.1662,
+      "MVO": 0.6776
+    },
+    "calmar_ratio": {
+      "DRL": 2.3133,
+      "MVO": 1.1608
+    },
+    "stability": {
+      "DRL": 0.6234,
+      "MVO": 0.4841
+    },
+    "max_drawdown": {
+      "DRL": -0.3296,
+      "MVO": -0.3303
+    },
+    "omega_ratio": {
+      "DRL": 1.236,
+      "MVO": 1.1315
+    },
+    "sortino_ratio": {
+      "DRL": 1.7208,
+      "MVO": 1.006
+    },
+    "skew": {
+      "DRL": -0.4063,
+      "MVO": -0.3328
+    },
+    "kurtosis": {
+      "DRL": 2.7054,
+      "MVO": 2.6801
+    },
+    "tail_ratio": {
+      "DRL": 1.0423,
+      "MVO": 0.9448
+    },
+    "daily_value_at_risk": {
+      "DRL": -0.0152,
+      "MVO": -0.0181
+    }
+  },
+  "table2_caption": "Statistics for the DRL and MVO approaches. All metrics are averaged across 10 backtests (backtesting period: [2012-2021]), except Max Drawdown which is reported as the maximum seen in any period.",
+  "figure2_digitized": {
+    "years": [
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021
+    ],
+    "sharpe_ratio": {
+      "MVO": [
+        0.3374815925137975,
+        1.3069660783746284,
+        0.8819966400484189,
+        -0.39492016603697033,
+        1.2319998357813193,
+        1.5965031960903207,
+        -0.9225332392911785,
+        1.3589498900847836,
+        0.13452907119059176,
+        1.0976427408718301
+      ],
+      "DRL": [
+        0.8295997060765387,
+        1.645455517868617,
+        1.3118495175353369,
+        0.02101558307508533,
+        1.2428749476640704,
+        1.9969155429952914,
+        -0.6937542419760945,
+        2.365292719796316,
+        0.6470773776936918,
+        2.2465590557875093
+      ]
+    },
+    "max_drawdown": {
+      "MVO": [
+        -0.1136799865690909,
+        -0.09004177203474834,
+        -0.06963470677229455,
+        -0.15306169831388555,
+        -0.09239002848427835,
+        -0.030575391613380742,
+        -0.21955931079663338,
+        -0.06910483174336202,
+        -0.33781828415664794,
+        -0.08268304124469417
+      ],
+      "DRL": [
+        -0.07355157490560602,
+        -0.06173379034504442,
+        -0.05799573878146525,
+        -0.12628837973786622,
+        -0.060757147292270886,
+        -0.02443659148408689,
+        -0.16815782129540424,
+        -0.04858430520636636,
+        -0.32964034330747927,
+        -0.05134339672954713
+      ]
+    },
+    "avg_daily_dpw": {
+      "MVO": [
+        0.2582737550797859,
+        0.2615207856130525,
+        0.24718192905665898,
+        0.33008495562127915,
+        0.41048219932487806,
+        0.29684368437736497,
+        0.4161120554376129,
+        0.3958264642285562,
+        0.6599647866953573,
+        0.4604357354538964
+      ],
+      "DRL": [
+        0.34355515510528933,
+        0.36734559984310233,
+        0.248197069003536,
+        0.39948332213306736,
+        0.26200963151479295,
+        0.2051164325911281,
+        0.27150251273612724,
+        0.33922184030119223,
+        0.3493996411542295,
+        0.2768014604584783
+      ]
+    }
+  },
+  "figure2_validation": {
+    "sharpe_mean_DRL": {
+      "from_figure": 1.1612885726516362,
+      "from_table2": 1.1662,
+      "abs_error": 0.004911427348363695,
+      "basis": "Table 2 sharpe = mean across the 10 backtests (Sec 6 + caption)"
+    },
+    "sharpe_mean_MVO": {
+      "from_figure": 0.6628615639627542,
+      "from_table2": 0.6776,
+      "abs_error": 0.014738436037245783,
+      "basis": "Table 2 sharpe = mean across the 10 backtests (Sec 6 + caption)"
+    },
+    "mdd_worst_DRL": {
+      "from_figure": -0.32964034330747927,
+      "from_table2": -0.3296,
+      "abs_error": 4.0343307479262513e-05,
+      "basis": "Table 2 caption: max drawdown is 'the maximum seen in any period'"
+    },
+    "mdd_worst_MVO": {
+      "from_figure": -0.33781828415664794,
+      "from_table2": -0.3303,
+      "abs_error": 0.007518284156647959,
+      "basis": "Table 2 caption: max drawdown is 'the maximum seen in any period'"
+    }
+  },
+  "figure2_worst_abs_error": 0.014738436037245783,
+  "turnover": {
+    "dpw_ratio_MVO_over_DRL_by_year": {
+      "2012": 0.7517679512060669,
+      "2013": 0.7119202890268758,
+      "2014": 0.9959099438564983,
+      "2015": 0.8262796901226537,
+      "2016": 1.5666683585320886,
+      "2017": 1.4471960175374283,
+      "2018": 1.5326269036855338,
+      "2019": 1.166866095287689,
+      "2020": 1.8888536476888949,
+      "2021": 1.6634151232123437
+    },
+    "ratio_2020": 1.8888536476888949,
+    "mean_ratio_all_years": 1.2551504020156075,
+    "mean_ratio_excluding_2020": 1.184738930274131,
+    "years_MVO_turnover_higher": 6,
+    "pooled_mean_MVO": 0.37367263508884424,
+    "pooled_mean_DRL": 0.3062632664840943
+  },
+  "verbatim_quotes": {
+    "reward_definition": "we use the Differential Sharpe RatioD t (Moody et al. 1998) which represents the risk-adjusted returns at each timestep tand has been found to yield more co",
+    "reward_assignment": "computes the reward Rt =D t which it returns to the agent. 5 Experiments 5.1 Data & Fea",
+    "crisis_turnover": "the average change in portfolio composi- tion is nearly double for Mean-Variance portfolio compared to the DRL strategy during market downturn in March 2020, as shown in Figure 2, when trading conditions were partic- ularly challenging (i.e. significantly lower market liquidity and",
+    "dpw_definition": "\u2206pw is the absolute value of the element-wise difference between two allocations (ignoring the cash component). As buying and selling are treated as individual transactions, \u2206pw\u2208[0.0,2.0]. For example, take a case where the port- folio at timet\u22121is concentrated in non-cash as",
+    "dpw_range": "\u2206pw\u2208[0.0,2.0]. For example, take a case where the por",
+    "turnover_claim": "more consistent returns and more stable port- folios with decreased turnover. This has implications for live-deployment, where transaction costs and slippage af- fect P&L. 7.1 Future Work In our f",
+    "sharpe_ratio_claim": "DRL annual returns and Sharpe ratio are \u22481.85\u00d7higher than those of the MVO portfolio. The DRL strategy achieves a Sharpe ratio of 1.17 over the full backtest period, compared to 0.68 for MVO. Figure 3a) and Figure 4a) p",
+    "mvo_means": "Asset means are simply the sample means over the lookback period. However, we do not directly use the sam- ple covarian",
+    "data_source": "daily adjusted close price data of the S&P 500 sector indices as shown in Figure 1, the VIX index and the S&P 500 index between2006and2021(inclu- sive), extracted from Yahoo Finance. The price data is used to compute log returns, as described in Secti",
+    "policy_arch": "we use a[64,64]fully-connected architecture withtanhactivations, and initialize the policy with a log standard deviationlog std init=\u22121. 5.3 Mean-Variance Optimization Approach As we"
+  },
+  "figure_files": {
+    "p5_Im1.png": "results/figures/paper_figures/p5_Im1.png",
+    "p7_Im2.png": "results/figures/paper_figures/p7_Im2.png",
+    "p7_Im3.jpg": "results/figures/paper_figures/p7_Im3.jpg",
+    "p7_Im4.jpg": "results/figures/paper_figures/p7_Im4.jpg"
+  }
+}

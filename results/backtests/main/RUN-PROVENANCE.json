@@ -1,0 +1,61 @@
+{
+  "run_tag": "main",
+  "launched_utc": "2026-08-14T10:34:54+00:00",
+  "CONTENDED": "light-then-clear",
+  "wall_clock_is_a_valid_throughput_measurement": true,
+  "why": "The unrelated job that held 3.4-5.6 of 6 cores during the aborted 2026-08-13 attempt -- is NOT running. A second, lighter unrelated job (a separate Python 3.14 interpreter, not this project's venv) started just before launch and holds a steady ~0.6-0.8 of one core. So roughly 5.2 of 6 cores are available. This run's wall-clock IS usable as a throughput measurement -- the interference is about an order of magnitude smaller than the aborted attempt's -- but it is NOT pristine: treat measured rates as accurate to within roughly 10-15%, and say so if they are quoted. This is deliberately recorded as 'light' rather than 'false' so a later session is not told the machine was idle when it was not.",
+  "processes_above_25pct_at_launch": [
+    "31.3   00:12 <unrelated Python process>"
+  ],
+  "load_average_at_launch": "16:06  up 29 mins, 1 user, load averages: 3.78 3.07 2.34",
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i5-8500 CPU @ 3.00GHz",
+    "physical_cores": 6,
+    "logical_cores": 6,
+    "ram_bytes": 8589934592,
+    "uptime_note": "machine rebooted shortly before launch"
+  },
+  "concurrency": {
+    "seeds_concurrent": 5,
+    "why_5": "5 is the structural ceiling: the 10 windows are CHAINED (each seeds the next from its best agent), so only the 5 seeds within a window can run at once.",
+    "torch_threads_per_worker": 1,
+    "thread_env_vars_pinned": [
+      "OMP_NUM_THREADS",
+      "MKL_NUM_THREADS",
+      "OPENBLAS_NUM_THREADS",
+      "VECLIB_MAXIMUM_THREADS",
+      "NUMEXPR_NUM_THREADS"
+    ]
+  },
+  "supersedes": {
+    "file": "RUN-CONTENDED.json (deleted)",
+    "attempt_utc": "2026-08-13T18:31:01+00:00",
+    "outcome": "ABORTED after ~25 min by request, before any checkpoint was written. Zero agents completed; no artifacts and no partial state were produced, so nothing from that attempt feeds this one.",
+    "contention_then": "an unrelated job held 3.4-5.6 of 6 cores; that attempt's wall-clock would NOT have been a valid throughput measurement."
+  },
+  "stale_figures_to_replace": {
+    "results/tables/throughput.json": "measured under contention on 2026-08-13 (51,578 env steps/s; 3,835 end-to-end timesteps/s; 2/4/6-agent scaling table). These are LOWER BOUNDS and are superseded by this run's measurement.",
+    "CLAUDE.md compute section": "carries the contention banner; update from this run."
+  },
+  "observed_competitor_cpu_pct_samples": [
+    76.0,
+    79.9,
+    58.5,
+    62.3,
+    58.3,
+    63.9
+  ],
+  "scaling_plateau_diagnosis": {
+    "status": "CORRECTED 2026-08-14 from this run",
+    "earlier_claim_now_REFUTED": "That the ~2.5 effective-core plateau was explained by a competing unrelated job holding 3.4-5.6 of 6 cores. Recorded in CLAUDE.md and in the superseded RUN-CONTENDED.json.",
+    "evidence_against": "The heavy unrelated job is gone. Workers verifiably receive 97-98% of a core each (so they are NOT starved of scheduler time), yet each achieves only 1,508 timesteps/s against 3,434 timesteps/s measured solo. Aggregate 7,539/s = 2.20 effective cores -- essentially the same 2.2-2.5 plateau seen under contention (6 agents gave 8,465/s = 2.46). The plateau survived removal of the competing job.",
+    "revised_cause": "Memory-bandwidth / shared-L3 contention. Five processes each pushing batches of 1260 through a 720->64->64 MLP forward and backward thrash the i5-8500's 9 MB shared L3 and its dual-channel memory. CPU time is not the binding resource.",
+    "three_hypotheses_tested": {
+      "BLAS oversubscription": "REFUTED (pinning moved 6-agent efficiency 43%->41%)",
+      "competing unrelated job": "REFUTED (plateau persists with it gone)",
+      "memory/cache bandwidth": "consistent with all observations; not independently confirmed"
+    },
+    "practical_consequence": "~13.8 h is close to the best this machine can do for this run. Fewer concurrent agents would raise per-agent speed but lower aggregate (2 agents gave 6,378/s vs 5 agents 7,539/s), so 5 remains the right choice."
+  },
+  "contention_timeline": "The lighter unrelated job held ~0.7 core for roughly the first window; it has since exited. Remaining non-project load is the desktop session only (VS Code ~18%, WindowServer ~17%)."
+}

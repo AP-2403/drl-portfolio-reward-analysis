@@ -1,0 +1,29 @@
+# --- Internal working notes (kept locally, not part of the public repo) ---
+CLAUDE.md
+NEXT-STEPS.md
+CLAIMS.md
+PROJECT-LOG.md
+PROJECT-LOG.html
+replication-target.md
+.claude/
+tools/build_log_html.py
+
+# --- Third-party material: do not redistribute ---
+references/
+results/figures/paper_figures/
+
+# --- Superseded / interim results ---
+results/tables/superseded/
+
+# --- Python environment and caches ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/

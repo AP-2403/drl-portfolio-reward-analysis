@@ -1,0 +1,25 @@
+{
+  "measured_from": "live replication run, tag=main",
+  "contention": "light-then-clear",
+  "windows_complete": 10,
+  "window_wall_clock_min": [
+    82.9,
+    71.0,
+    95.2,
+    95.5,
+    86.5,
+    142.8,
+    171.9,
+    169.5,
+    105.0,
+    106.1
+  ],
+  "mean_window_min": 112.64000000000001,
+  "per_agent_seconds": 6366.0,
+  "per_agent_timesteps_per_s": 1178.13383600377,
+  "aggregate_timesteps_per_s_5_concurrent": 5890.66918001885,
+  "projected_total_hours": 18.773333333333333,
+  "remaining_minutes": 0.0,
+  "eta_local": "2026-08-15 10:54",
+  "supersedes": "the 12-16 h estimate extrapolated from contended measurements on 2026-08-13"
+}

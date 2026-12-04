@@ -1,0 +1,68 @@
+{
+  "differential_sharpe": {
+    "closed_form_vs_finite_difference_worst_rel_err": 7.83622991232044e-08,
+    "verdict": "MATCH",
+    "K_t_affects_D_t": false,
+    "K_t_residual": 1.5506172477205965e-07,
+    "D_1_undefined_at_stated_init": true,
+    "note": "D_t = dS_t/d(eta)|_0 confirmed numerically. The A_0=B_0=0 initialisation leaves D_1 as 0/0; how the first step is handled (warm-up, epsilon, or skip) is a replication degree of freedom."
+  },
+  "C7_sharpe_resolvability": {
+    "se_single_annualised_sharpe_MC": 0.31880315685945015,
+    "se_single_annualised_sharpe_analytic_Lo2002": 0.3166569234090061,
+    "min_detectable_difference": {
+      "0.9": {
+        "se_of_difference": 0.14426827547193802,
+        "min_detectable_diff_80pct_power": 0.4041798680048313,
+        "closed_form_se_sqrt_2(1-rho)/NY": 0.1414213562373095
+      },
+      "0.95": {
+        "se_of_difference": 0.10058844644419193,
+        "min_detectable_diff_80pct_power": 0.28180710467099607,
+        "closed_form_se_sqrt_2(1-rho)/NY": 0.10000000000000005
+      }
+    },
+    "verdict": "CONFIRMED"
+  },
+  "G_repro_power": {
+    "sharpe_DRL": {
+      "mean": 1.1612885726516362,
+      "sd_across_years": 0.9834909477703351,
+      "se_of_mean_of_10": 0.31100714531119567
+    },
+    "sharpe_MVO": {
+      "mean": 0.6628615639627542,
+      "sd_across_years": 0.8399375456643482,
+      "se_of_mean_of_10": 0.2656115736591026
+    },
+    "paired_sharpe_DRL_minus_MVO": {
+      "mean_gap": 0.498427008688882,
+      "ci95": [
+        0.2554319386929318,
+        0.7414220786848322
+      ],
+      "paired_t_p": 0.0012190989825424856,
+      "favoured_in_years": 10,
+      "sign_test_p": 0.001953125,
+      "resolvable_at_95pct": true
+    },
+    "paired_dpw_MVO_minus_DRL": {
+      "mean_gap": 0.0674093686047499,
+      "ci95": [
+        -0.02874191918061951,
+        0.1635606563901193
+      ],
+      "paired_t_p": 0.14721345664161575,
+      "favoured_in_years": 6,
+      "sign_test_p": 0.75390625,
+      "resolvable_at_95pct": false
+    },
+    "caveat": "The 10 backtest years are NOT independent: training windows overlap 4 of 5 years and each window is seeded from the previous window's best agent. These SEs are LOWER bounds and the p-values are optimistic. Treat them as design guidance, not inference.",
+    "dpw_detectable_gap": {
+      "n252_sd0.1": 0.017648328009241817,
+      "n252_sd0.2": 0.035296656018483634,
+      "n22_sd0.1": 0.0597299975432974,
+      "n22_sd0.2": 0.1194599950865948
+    }
+  }
+}

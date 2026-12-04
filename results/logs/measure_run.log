@@ -1,0 +1,16 @@
+[measure_run] 17:30:15  FIRST WINDOW COMPLETE — measured on this machine, not extrapolated from the contended 2026-08-13 figures.
+    window 0 wall-clock : 82.9 min for 5 concurrent agents
+    per agent           : 82.9 min (1,508 timesteps/s)
+    aggregate           : 7,539 timesteps/s
+    PROJECTED TOTAL     : 13.8 h (vs the 12-16 h contended estimate)
+    ETA                 : 2026-08-15 05:56
+[measure_run] 18:41:16  window 1/10 done (71.0 min). mean 77.0 min/window. 10.3 h remaining, ETA 2026-08-15 04:56
+[measure_run] 20:16:19  window 2/10 done (95.2 min). mean 83.0 min/window. 9.7 h remaining, ETA 2026-08-15 05:57
+[measure_run] 21:52:21  window 3/10 done (95.5 min). mean 86.2 min/window. 8.6 h remaining, ETA 2026-08-15 06:29
+[measure_run] 23:18:52  window 4/10 done (86.5 min). mean 86.2 min/window. 7.2 h remaining, ETA 2026-08-15 06:29
+[measure_run] 01:41:28  window 5/10 done (142.8 min). mean 95.7 min/window. 6.4 h remaining, ETA 2026-08-15 08:04
+[measure_run] 04:33:31  window 6/10 done (171.9 min). mean 106.5 min/window. 5.3 h remaining, ETA 2026-08-15 09:53
+[measure_run] 07:23:34  window 7/10 done (169.5 min). mean 114.4 min/window. 3.8 h remaining, ETA 2026-08-15 11:12
+[measure_run] 09:08:22  window 8/10 done (105.0 min). mean 113.4 min/window. 1.9 h remaining, ETA 2026-08-15 11:01
+[measure_run] 10:54:55  window 9/10 done (106.1 min). mean 112.6 min/window. 0.0 h remaining, ETA 2026-08-15 10:54
+[measure_run] 10:55:25  ALL 10 WINDOWS COMPLETE.
