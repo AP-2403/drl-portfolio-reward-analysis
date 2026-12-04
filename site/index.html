@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRL vs Mean-Variance: a replication and reward-function analysis</title>
+<meta name="description" content="Rebuilt a PPO portfolio agent and a mean-variance optimizer on S&P 500 sectors. The reported crisis turnover result reversed; the differential Sharpe ratio reward pays for holding cash after losses.">
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --line: #e7e7e7; --panel: #fafafa;
+  --grid: #efefef; --c0: #2f6bd8; --c1: #e0621c; --crit: #c9364d; --ref: #9a9a9a; --band: #ececec;
+  --tip-bg: #ffffff; --tip-shadow: 0 4px 16px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111213; --fg: #e9e9e9; --muted: #9a9a9a; --line: #2a2b2d; --panel: #17181a;
+    --grid: #232426; --c0: #6b9cf5; --c1: #f0894a; --crit: #ec6a7f; --ref: #707070; --band: #222326;
+    --tip-bg: #1d1e20; --tip-shadow: 0 4px 16px rgba(0,0,0,.5);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
+.eyebrow { font-size: 13px; color: var(--muted); letter-spacing: .02em; margin: 0 0 12px; }
+h1 { font-size: 34px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; margin: 0 0 20px; }
+h2 { font-size: 21px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; margin: 72px 0 8px; }
+h3 { font-size: 16px; font-weight: 600; margin: 44px 0 6px; }
+p { margin: 0 0 14px; }
+.lede { font-size: 18px; color: var(--fg); }
+.note { font-size: 14px; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+a { color: inherit; text-decoration-color: var(--ref); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--fg); }
+.links { display: flex; gap: 20px; font-size: 14px; margin: 24px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 44px 0 0; }
+.stat { background: var(--bg); padding: 20px; }
+.stat .k { font-size: 13px; color: var(--muted); margin: 0; }
+.stat .v { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.stat .s { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.45; }
+.chart { position: relative; margin: 20px 0 0; min-height: 200px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font-size: 12px; fill: var(--muted); font-family: inherit; }
+.chart .lbl { fill: var(--fg); font-size: 13px; }
+.chart .tick line { stroke: var(--grid); }
+.chart .domain { stroke: var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 16px; height: 0; border-top: 2px solid; }
+.sw.dash { border-top-style: dashed; }
+.sw.box { width: 10px; height: 10px; border: 0; border-radius: 2px; }
+.tip { position: absolute; pointer-events: none; z-index: 5; background: var(--tip-bg); border: 1px solid var(--line);
+  box-shadow: var(--tip-shadow); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.45;
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tip b { font-weight: 600; }
+.callout { border-left: 2px solid var(--line); padding: 2px 0 2px 16px; margin: 56px 0 0; font-size: 14px; color: var(--muted); }
+details { margin: 56px 0 0; border-top: 1px solid var(--line); padding-top: 18px; }
+summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.tw { overflow-x: auto; margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+footer { margin: 72px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.err { font-size: 14px; color: var(--muted); padding: 16px 0; }
+@media (max-width: 520px) { main { padding: 48px 18px 72px; } h1 { font-size: 27px; } h2 { font-size: 19px; margin-top: 56px; } .lede { font-size: 17px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Replication &amp; reward-function analysis</p>
+  <h1>A DRL portfolio agent was reported to trade less than mean-variance in a crisis. In our rebuild it traded three times more.</h1>
+  <p class="lede">We rebuilt a PPO agent and a mean-variance optimizer (MVO) on the 11 S&amp;P 500 sectors, following a published setup. There, MVO's 2020 turnover was <span class="num" data-k="summary.ref_ratio_2020" data-f="x">—</span> the agent's. Here it was <span class="num" data-k="summary.ratio_2020" data-f="x">—</span>. The agent traded more, earned less, and sat mostly in cash during the crash. The reward function, the differential Sharpe ratio, pays for exactly that behaviour.</p>
+  <div class="links">
+    <a href="https://github.com/AP-2403/drl-portfolio-reward-analysis">Code on GitHub</a>
+    <a href="https://arxiv.org/abs/2602.17098">Reference setup (arXiv)</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <p class="k">2020 turnover, MVO ÷ DRL</p>
+      <p class="v" data-k="summary.ratio_2020" data-f="x">—</p>
+      <p class="s">95% CI <span data-k="summary.ratio_ci_lo" data-f="2">—</span>–<span data-k="summary.ratio_ci_hi" data-f="2">—</span> · reference ≈ <span data-k="summary.ref_ratio_2020" data-f="x">—</span></p>
+    </div>
+    <div class="stat">
+      <p class="k">Mean Sharpe, 2012–2021</p>
+      <p class="v"><span data-k="summary.drl_sharpe_mean" data-f="2">—</span> <span style="font-weight:400;color:var(--muted);font-size:18px">vs</span> <span data-k="summary.mvo_sharpe_mean" data-f="2">—</span></p>
+      <p class="s">DRL vs MVO · gap CI <span data-k="summary.sharpe_gap_ci_lo" data-f="2">—</span> to <span data-k="summary.sharpe_gap_ci_hi" data-f="2">—</span></p>
+    </div>
+    <div class="stat">
+      <p class="k">DRL cash in the crash</p>
+      <p class="v" data-k="calc.crash_cash" data-f="%">—</p>
+      <p class="s">19 Feb – 23 Mar 2020 · rest of year <span data-k="calc.rest_cash" data-f="%">—</span></p>
+    </div>
+  </div>
+
+  <h2>The agent traded more than MVO in <span data-k="calc.drl_more_years" data-f="d">—</span> of 10 test years</h2>
+  <p class="note">Mean daily turnover: the change in portfolio weights, cash excluded, on a 0–2 scale. Solid lines are our backtest; dashed lines are the reference's values, read off its chart. Our agent's turnover averages <span class="num" data-k="summary.drl_over_ref_turnover" data-f="x1">—</span> the reference agent's.</p>
+  <div class="chart" id="c-turnover"></div>
+  <ul class="legend">
+    <li><span class="sw" style="border-color:var(--c0)"></span>Our MVO</li>
+    <li><span class="sw" style="border-color:var(--c1)"></span>Our DRL</li>
+    <li><span class="sw dash" style="border-color:var(--c0)"></span>Reference MVO</li>
+    <li><span class="sw dash" style="border-color:var(--c1)"></span>Reference DRL</li>
+  </ul>
+
+  <h2>And MVO had the higher Sharpe ratio in <span data-k="calc.mvo_wins" data-f="d">—</span> of 10 years</h2>
+  <p class="note">Annualised Sharpe ratio per test year. The reference reported the opposite ranking: DRL <span class="num" data-k="summary.ref_drl_sharpe" data-f="2">—</span>, MVO <span class="num" data-k="summary.ref_mvo_sharpe" data-f="2">—</span>.</p>
+  <div class="chart" id="c-sharpe"></div>
+  <ul class="legend">
+    <li><span class="sw box" style="background:var(--c0)"></span>MVO</li>
+    <li><span class="sw box" style="background:var(--c1)"></span>DRL</li>
+  </ul>
+
+  <h2>In the crash, the agent didn't stabilise. It moved into cash.</h2>
+  <p class="note">The agents' average cash weight on each day of 2020. The shaded band is the 19 Feb – 23 Mar crash. Turnover ignores cash, so a book that sits in cash looks "stable" on that measure.</p>
+  <div class="chart" id="c-cash"></div>
+  <ul class="legend">
+    <li><span class="sw" style="border-color:var(--c1)"></span>DRL cash weight</li>
+    <li><span class="sw dash" style="border-color:var(--ref)"></span>Untrained agent (8.3%)</li>
+  </ul>
+
+  <h2>Why: the reward pays for holding cash. All-cash beats equal-weight in <span data-k="calc.cash_wins" data-f="d">—</span> of 16 years.</h2>
+  <p class="note">Total differential Sharpe ratio reward an equal-weight portfolio earns per calendar year, with η = 1/252 and starting moments of zero. All-cash always earns exactly 0, so every bar below zero is a year where doing nothing scores higher. On a zero-return day the reward is −½·A·B / (B − A²)<sup>3/2</sup>, which is positive whenever the running mean return A is negative. Symmetric log scale.</p>
+  <div class="chart" id="c-reward"></div>
+  <ul class="legend">
+    <li><span class="sw box" style="background:var(--c0)"></span>Equal-weight scores higher</li>
+    <li><span class="sw box" style="background:var(--crit)"></span>All-cash scores higher</li>
+  </ul>
+
+  <h2>Three other explanations, each ruled out</h2>
+
+  <h3>1. The MVO fallback rule can't be what's missing</h3>
+  <p class="note">Our MVO falls back to minimum variance when no sector has a positive expected return. Even with every fallback day set to the maximum possible turnover, 2020 MVO turnover stays below the reference's.</p>
+  <div class="chart" id="c-fallback"></div>
+
+  <h3>2. "It shows up inside the crash" depends on the dates you pick</h3>
+  <p class="note">MVO ÷ DRL turnover over different 2020 windows. Only the fixed rule (60-day volatility above its 2014–2018 median) avoids choosing dates after seeing the result, and it shows no reversal.</p>
+  <div class="chart" id="c-windows"></div>
+  <ul class="legend">
+    <li><span class="sw dash" style="border-color:var(--ref)"></span>Equal turnover (1×)</li>
+    <li><span class="sw dash" style="border-color:var(--c1)"></span>Reference result</li>
+  </ul>
+
+  <h3>3. Patching the reward's start-up didn't produce a healthy agent</h3>
+  <p class="note">Five reward variants, 5 seeds each, retrained on the 2020 window. "Healthy" was fixed in advance as under 25% cash (3× an untrained agent). None got there. These patches fix the reward's undefined first step and its blow-up, but not its payment for cash.</p>
+  <div class="chart" id="c-pilot"></div>
+  <ul class="legend">
+    <li><span class="sw dash" style="border-color:var(--crit)"></span>Health threshold (25%)</li>
+    <li><span class="sw dash" style="border-color:var(--ref)"></span>Untrained agent (8.3%)</li>
+  </ul>
+
+  <div class="callout">
+    <p>This is a failed replication under our implementation choices, not evidence that the reference result is wrong. Several details it leaves unspecified (the action bound, first-step handling, how seeds are averaged) could matter. The reward is our best explanation, but no variant we ran removed its payment for cash, so it isn't proven by intervention.</p>
+    <p style="margin:0">Every number here is regenerated from the saved results by <code>tools/export_visual_data.py</code> in the repo.</p>
+  </div>
+
+  <details>
+    <summary>Per-year numbers</summary>
+    <div class="tw"><table>
+      <thead><tr><th>Year</th><th>MVO turnover</th><th>DRL turnover</th><th>Ref. MVO</th><th>Ref. DRL</th><th>MVO Sharpe</th><th>DRL Sharpe</th><th>MVO return</th><th>DRL return</th></tr></thead>
+      <tbody id="t-years"></tbody>
+    </table></div>
+  </details>
+
+  <footer>
+    PPO agent vs mean-variance on 11 S&amp;P 500 sector indices, test years 2012–2021, 10 windows × 5 seeds.
+    Reference setup: Sood et al. (2023), <a href="https://arxiv.org/abs/2602.17098">arXiv:2602.17098</a>.
+    Code: <a href="https://github.com/AP-2403/drl-portfolio-reward-analysis">github.com/AP-2403/drl-portfolio-reward-analysis</a>.
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+(async function () {
+  const NAMES = ['summary', 'per_year', 'daily_2020', 'crisis_windows', 'fallback_bound', 'reward_by_year', 'pilot'];
+  const UNTRAINED_CASH = 0.083;          // untrained agent's cash weight (tools/null_controls.py)
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const f2 = d3.format('.2f'), f3 = d3.format('.3f'), pct = d3.format('.1%');
+
+  let D;
+  try {
+    const got = await Promise.all(NAMES.map((n) => fetch(`data/${n}.json`).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })));
+    D = Object.fromEntries(NAMES.map((n, i) => [n, got[i].rows]));
+  } catch (e) {
+    document.querySelectorAll('.chart').forEach((el) => { el.innerHTML = '<div class="err">Data failed to load.</div>'; });
+    return;
+  }
+
+  // derived values, computed from the data files
+  const S = D.summary[0];
+  const crash = D.daily_2020.filter((r) => r.crash_window), rest = D.daily_2020.filter((r) => !r.crash_window);
+  const calc = {
+    crash_cash: d3.mean(crash, (r) => r.drl_cash),
+    rest_cash: d3.mean(rest, (r) => r.drl_cash),
+    drl_more_years: D.per_year.filter((r) => r.ours_drl_dpw > r.ours_mvo_dpw).length,
+    mvo_wins: D.per_year.filter((r) => r.ours_mvo_sharpe > r.ours_drl_sharpe).length,
+    cash_wins: D.reward_by_year.filter((r) => r.equal_weight_reward < 0).length,
+  };
+  const FMT = { x: (v) => f2(v) + '×', x1: (v) => d3.format('.1f')(v) + '×', 2: f2, '%': pct, d: d3.format('d') };
+  document.querySelectorAll('[data-k]').forEach((el) => {
+    const [src, key] = el.dataset.k.split('.');
+    const v = src === 'calc' ? calc[key] : S[key];
+    el.textContent = Number.isFinite(v) ? FMT[el.dataset.f](v) : '—';
+  });
+
+  const tbody = document.getElementById('t-years');
+  for (const r of D.per_year) {
+    const tr = document.createElement('tr');
+    [String(r.year), f3(r.ours_mvo_dpw), f3(r.ours_drl_dpw), f3(r.ref_mvo_dpw), f3(r.ref_drl_dpw),
+      f2(r.ours_mvo_sharpe), f2(r.ours_drl_sharpe), pct(r.ours_mvo_return), pct(r.ours_drl_return)]
+      .forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.append(td); });
+    tbody.append(tr);
+  }
+
+  function frame(id, h, label) {
+    const el = document.getElementById(id);
+    el.replaceChildren();
+    const w = Math.max(280, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', label);
+    const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+    const show = (ev, lines) => {
+      tip.style('display', null).selectAll('div').data(lines).join('div').each(function (d, i) {
+        this.replaceChildren(); const n = document.createElement(i ? 'span' : 'b'); n.textContent = d; this.append(n);
+      });
+      const [x, y] = d3.pointer(ev, el), tw = tip.node().offsetWidth;
+      tip.style('left', Math.max(0, Math.min(x + 14, el.clientWidth - tw)) + 'px').style('top', (y + 14) + 'px');
+    };
+    return { svg, w, h, show, hide: () => tip.style('display', 'none') };
+  }
+  const yGrid = (F, y, m, fmt, n) => F.svg.append('g').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).ticks(n || 5).tickSize(-(F.w - m.l - m.r)).tickFormat(fmt)).call((g) => g.select('.domain').remove());
+  const xYears = (F, x, m, years, every) => F.svg.append('g').attr('transform', `translate(0,${F.h - m.b})`)
+    .call(d3.axisBottom(x).tickValues(years.filter((v, i) => i % every === 0)).tickFormat(d3.format('d')).tickSizeOuter(0).tickSize(0)).call((g) => g.select('.domain').attr('stroke', css('--line')));
+  const hover = (F, x, rows, m, lines) => F.svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', (r) => x(r.year) - x.step() / 2).attr('width', x.step()).attr('y', m.t).attr('height', F.h - m.t - m.b)
+    .attr('fill', 'transparent').on('pointermove', (ev, r) => F.show(ev, lines(r))).on('pointerleave', F.hide);
+
+  function turnover() {
+    const F = frame('c-turnover', 280, 'Mean daily turnover by test year; our DRL agent is far above MVO and both reference series in every year.');
+    const rows = D.per_year, m = { t: 8, r: 8, b: 26, l: 34 }, years = rows.map((r) => r.year);
+    const x = d3.scalePoint(years, [m.l, F.w - m.r]).padding(0.3);
+    const y = d3.scaleLinear([0, 1.2], [F.h - m.b, m.t]);
+    yGrid(F, y, m, d3.format('.1f'), 6); xYears(F, x, m, years, F.w < 480 ? 2 : 1);
+    const S4 = [['ours_mvo_dpw', '--c0', 0, 'Our MVO'], ['ours_drl_dpw', '--c1', 0, 'Our DRL'], ['ref_mvo_dpw', '--c0', 1, 'Ref. MVO'], ['ref_drl_dpw', '--c1', 1, 'Ref. DRL']];
+    for (const [k, c, dash] of S4) {
+      F.svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', css(c)).attr('stroke-width', 2)
+        .attr('stroke-dasharray', dash ? '5 4' : null).attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r[k])));
+      if (!dash) F.svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r[k])).attr('r', 3).attr('fill', css(c));
+    }
+    hover(F, x, rows, m, (r) => [String(r.year), ...S4.map(([k, , , n]) => `${n}  ${f3(r[k])}`)]);
+  }
+
+  function sharpe() {
+    const F = frame('c-sharpe', 260, 'Sharpe ratio per test year for MVO and DRL; MVO is higher in every year.');
+    const rows = D.per_year, m = { t: 8, r: 8, b: 26, l: 34 }, years = rows.map((r) => r.year);
+    const x = d3.scalePoint(years, [m.l, F.w - m.r]).padding(0.3);
+    const y = d3.scaleLinear([-1.6, 1.8], [F.h - m.b, m.t]);
+    yGrid(F, y, m, d3.format('.1f'), 6); xYears(F, x, m, years, F.w < 480 ? 2 : 1);
+    F.svg.append('line').attr('x1', m.l).attr('x2', F.w - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', css('--ref'));
+    const g = F.svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('line').attr('x1', (r) => x(r.year)).attr('x2', (r) => x(r.year)).attr('y1', (r) => y(r.ours_mvo_sharpe)).attr('y2', (r) => y(r.ours_drl_sharpe)).attr('stroke', css('--line')).attr('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r.ours_mvo_sharpe)).attr('r', 5).attr('fill', css('--c0'));
+    g.append('circle').attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r.ours_drl_sharpe)).attr('r', 5).attr('fill', css('--c1'));
+    hover(F, x, rows, m, (r) => [String(r.year), `MVO  ${f2(r.ours_mvo_sharpe)}`, `DRL  ${f2(r.ours_drl_sharpe)}`]);
+  }
+
+  function cash() {
+    const F = frame('c-cash', 260, 'DRL cash weight through 2020, rising above 80 percent during the February to March crash.');
+    const pt = d3.utcParse('%Y-%m-%d');
+    const rows = D.daily_2020.map((r) => ({ d: pt(r.date), v: r.drl_cash, w: r.crash_window }));
+    const m = { t: 8, r: 8, b: 26, l: 38 };
+    const x = d3.scaleUtc(d3.extent(rows, (r) => r.d), [m.l, F.w - m.r]);
+    const y = d3.scaleLinear([0, 1], [F.h - m.b, m.t]);
+    const win = rows.filter((r) => r.w);
+    F.svg.append('rect').attr('x', x(win[0].d)).attr('width', x(win[win.length - 1].d) - x(win[0].d)).attr('y', m.t).attr('height', F.h - m.t - m.b).attr('fill', css('--band'));
+    yGrid(F, y, m, d3.format('.0%'), 5);
+    F.svg.append('g').attr('transform', `translate(0,${F.h - m.b})`).call(d3.axisBottom(x).ticks(F.w < 480 ? 4 : 8).tickFormat(d3.utcFormat('%b')).tickSize(0)).call((g) => g.select('.domain').attr('stroke', css('--line')));
+    F.svg.append('line').attr('x1', m.l).attr('x2', F.w - m.r).attr('y1', y(UNTRAINED_CASH)).attr('y2', y(UNTRAINED_CASH)).attr('stroke', css('--ref')).attr('stroke-dasharray', '5 4');
+    F.svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', css('--c1')).attr('stroke-width', 1.75).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.v)));
+    const dot = F.svg.append('circle').attr('r', 4).attr('fill', css('--c1')).style('display', 'none');
+    const bis = d3.bisector((r) => r.d).center;
+    F.svg.append('rect').attr('x', m.l).attr('width', F.w - m.l - m.r).attr('y', m.t).attr('height', F.h - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => { const r = rows[bis(rows, x.invert(d3.pointer(ev)[0]))]; dot.style('display', null).attr('cx', x(r.d)).attr('cy', y(r.v));
+        F.show(ev, [d3.utcFormat('%-d %b %Y')(r.d), `Cash weight  ${pct(r.v)}`, ...(r.w ? ['Crash window'] : [])]); })
+      .on('pointerleave', () => { dot.style('display', 'none'); F.hide(); });
+  }
+
+  function reward() {
+    const F = frame('c-reward', 270, 'Total reward an equal-weight portfolio earns per year, 2006 to 2021; negative in 2006, 2010, 2016 and 2018, when all-cash scores higher.');
+    const rows = D.reward_by_year, m = { t: 8, r: 8, b: 26, l: 44 }, years = rows.map((r) => r.year);
+    const x = d3.scaleBand(years, [m.l, F.w - m.r]).padding(0.25);
+    const y = d3.scaleSymlog([d3.min(rows, (r) => r.equal_weight_reward) * 1.3, d3.max(rows, (r) => r.equal_weight_reward) * 1.3], [F.h - m.b, m.t]);
+    F.svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([-100, -10, 0, 10, 100, 1000]).tickSize(-(F.w - m.l - m.r)).tickFormat(d3.format(','))).call((g) => g.select('.domain').remove());
+    F.svg.append('g').attr('transform', `translate(0,${F.h - m.b})`).call(d3.axisBottom(x).tickValues(years.filter((v, i) => i % (F.w < 520 ? 4 : 2) === 0)).tickFormat(d3.format('d')).tickSize(0)).call((g) => g.select('.domain').remove());
+    F.svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.year)).attr('width', x.bandwidth())
+      .attr('y', (r) => Math.min(y(0), y(r.equal_weight_reward))).attr('height', (r) => Math.abs(y(r.equal_weight_reward) - y(0))).attr('rx', 2)
+      .attr('fill', (r) => css(r.equal_weight_reward < 0 ? '--crit' : '--c0'))
+      .on('pointermove', (ev, r) => F.show(ev, [String(r.year), `Equal-weight  ${d3.format(',.1f')(r.equal_weight_reward)}`, 'All-cash  0', r.equal_weight_reward < 0 ? 'All-cash scores higher' : 'Equal-weight scores higher']))
+      .on('pointerleave', F.hide);
+    F.svg.append('line').attr('x1', m.l).attr('x2', F.w - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', css('--ref'));
+  }
+
+  // horizontal rows: label above, bar or dot below, value at the end
+  function rowsChart(id, rows, opts) {
+    const rowH = 46, m = { t: 4, r: 58 };
+    const F = frame(id, rows.length * rowH + 8, opts.label);
+    const x = d3.scaleLinear([0, opts.max], [0, F.w - m.r]);
+    for (const ref of opts.refs || []) F.svg.append('line').attr('x1', x(ref.v)).attr('x2', x(ref.v)).attr('y1', m.t + 16).attr('y2', m.t + rows.length * rowH)
+      .attr('stroke', css(ref.c)).attr('stroke-dasharray', '5 4');
+    const g = F.svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${m.t + i * rowH})`);
+    g.append('text').attr('class', 'lbl').attr('y', 13).text((r) => r.label);
+    if (opts.dots) {
+      g.append('line').attr('x1', 0).attr('x2', F.w - m.r).attr('y1', 27).attr('y2', 27).attr('stroke', css('--grid'));
+      g.append('circle').attr('cx', (r) => x(r.v)).attr('cy', 27).attr('r', 6).attr('fill', (r) => css(r.c));
+    } else {
+      g.append('rect').attr('y', 20).attr('height', 14).attr('rx', 2).attr('width', (r) => Math.max(2, x(r.v))).attr('fill', (r) => css(r.c));
+    }
+    g.append('text').attr('x', (r) => x(r.v) + (opts.dots ? 11 : 7)).attr('y', 31).text((r) => opts.fmt(r.v));
+    g.append('rect').attr('width', F.w).attr('height', rowH).attr('fill', 'transparent').on('pointermove', (ev, r) => F.show(ev, r.tip)).on('pointerleave', F.hide);
+  }
+
+  function explanations() {
+    rowsChart('c-fallback', D.fallback_bound.map((r, i) => ({
+      label: r.scenario, v: r.value, c: /Reference/.test(r.scenario) ? '--c1' : i === 0 ? '--c0' : '--ref',
+      tip: [r.scenario, `2020 MVO turnover  ${f3(r.value)}`] })),
+      { max: 0.72, fmt: f3, label: 'Our 2020 MVO turnover is 0.32; with every fallback day at the maximum it reaches only 0.58, below the reference value of about 0.66.' });
+    rowsChart('c-windows', D.crisis_windows.map((r) => ({
+      label: `${r.window} · ${r.days} days`, v: r.ratio, c: '--c0',
+      tip: [r.window, `MVO ÷ DRL  ${f2(r.ratio)}×`, `MVO turnover  ${f3(r.mvo_dpw)}`, `DRL turnover  ${f3(r.drl_dpw)}`] })),
+      { max: 3.9, fmt: (v) => f2(v) + '×', dots: true, refs: [{ v: 1, c: '--ref' }, { v: S.ref_ratio_2020, c: '--c1' }],
+        label: 'MVO to DRL turnover ratio over six 2020 windows, from 0.34 to 3.5 depending on the dates chosen.' });
+    rowsChart('c-pilot', D.pilot.map((r) => ({
+      label: r.arm, v: r.cash, c: '--crit',
+      tip: [r.arm, `Cash  ${pct(r.cash)}`, `Actions at bound  ${f2(r.at_bound_pct)}%`, `Sharpe  ${f2(r.sharpe)}`, `Turnover  ${f3(r.dpw)}`] })),
+      { max: 0.62, fmt: pct, refs: [{ v: 3 * UNTRAINED_CASH, c: '--crit' }, { v: UNTRAINED_CASH, c: '--ref' }],
+        label: 'DRL cash weight under five reward variants, 52 percent down to 30 percent; none reaches the 25 percent health threshold.' });
+  }
+
+  const drawAll = () => { turnover(); sharpe(); cash(); reward(); explanations(); };
+  drawAll();
+  let rt, lastW = innerWidth;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== lastW) { lastW = innerWidth; drawAll(); } }, 150); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+})();
+</script>
+</body>
+</html>

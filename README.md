@@ -261,6 +261,7 @@ artifacts. None is hand-typed from memory.
 | §3.5 pilot table | `tools/pilot_a6.py` → `results/tables/pilot_a6.json` |
 | §4 Sharpe standard error and detectable gap | `tools/verify_reward_and_power.py` → `results/tables/reward_and_power_checks.json` |
 | §5 timing | `results/tables/throughput.json`, `results/tables/throughput_clean.json` |
+| Web page charts (`site/`) | `tools/export_visual_data.py` → `site/data/*.json` |
 
 ---
 
@@ -298,6 +299,18 @@ NUMEXPR_NUM_THREADS=1 .venv/bin/python src/backtest.py --jobs 5 --tag main
 .venv/bin/python tools/verify_readme_numbers.py     # remaining README figures (~1 min)
 .venv/bin/python tools/pilot_a6.py                  # reward warm-up pilot, ~7 h
 ```
+
+## 8b. Web page
+
+[`site/`](site/) is a single static page that walks through the findings with charts. It needs no
+build step: `site/index.html` reads the JSON files in `site/data/`, which are regenerated from the
+saved results with:
+
+```bash
+.venv/bin/python tools/export_visual_data.py        # writes site/data/*.json
+```
+
+To view it locally: `python3 -m http.server -d site 8000`, then open http://localhost:8000.
 
 ## 9. Possible next steps
 
